@@ -1,0 +1,19 @@
+[package]
+name = "ratum-attest-example"
+description = "Example: a Solana program that acts on a private comparison made by Soda's network"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+pinocchio = { version = "=0.12.0", features = ["cpi"] }
+pinocchio-system = "=0.7.1"
+ratum-attest-reader = { path = "../reader" }
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = ['cfg(target_os, values("solana"))']

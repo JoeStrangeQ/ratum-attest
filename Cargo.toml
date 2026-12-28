@@ -1,0 +1,24 @@
+[workspace]
+members = ["reader", "example", "tests"]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "Apache-2.0"
+repository = "https://github.com/JoeStrangeQ/ratum-attest"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+# The parity test runs an EVM and secp256k1 tens of thousands of times.
+[profile.test]
+opt-level = 2
+debug = 0
+incremental = false

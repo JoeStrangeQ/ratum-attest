@@ -1,0 +1,25 @@
+{
+  "name": "ratum-attest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node client/check.mjs",
+    "compile": "node evm/compile.mjs",
+    "dev": "vite app",
+    "build": "vite build app",
+    "e2e": "node test/app.mjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.98.4",
+    "ethers": "6.13.4"
+  },
+  "devDependencies": {
+    "@sodalabs/bubble-core-contracts": "github:soda-mpc/bubble-core-contracts",
+    "buffer": "6.0.3",
+    "playwright-core": "^1.57.0",
+    "soda-bubble-sdk": "0.0.13",
+    "solc": "0.8.26",
+    "vite": "6.4.1"
+  },
+  "license": "Apache-2.0"
+}

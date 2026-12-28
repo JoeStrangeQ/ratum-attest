@@ -1,0 +1,7 @@
+[package]
+name = "ratum-attest-reader"
+description = "Read decryption results verified on Solana by RatumAttest. No dependencies, no_std"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true

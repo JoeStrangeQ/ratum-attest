@@ -12,7 +12,7 @@ It has no owner, no admin key, no fees and no off-chain service of its own.
   `560ae3f678e09b49b626f80e2d0262bcee0d37aa621b94bf15719b05ac3c824d` (`build/ratum_attest.so`)
 - Arbitrum One rooms contract: `0xBc3273A95FB746AcD0c3A73b72fEB9ac13603968`
 - Soda's mainnet committee account: `CrziZmsWDRrXmCfLbetfFgdguPdsEyYtpN8C68emXtRm`
-- Try it with someone: <https://ratum.xyz/match/>
+- Try it with someone: <https://vault.ratum.xyz/match/>
 - Independent project, not affiliated with Soda Labs. No outside audit: see [SECURITY.md](SECURITY.md).
 
 ## Use a result in your program

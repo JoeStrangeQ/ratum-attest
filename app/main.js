@@ -143,8 +143,7 @@ const VIEWS = {
       const { tx, ...life } = await build(new PublicKey(phantom.publicKey.toString()));
       const { signature } = await phantom.signAndSendTransaction(tx);
       say("Waiting for Solana…");
-      const { value } = await solana.confirmTransaction({ signature, ...life });
-      if (value.err) throw new Error("Solana refused the transaction.");
+      await Sol.confirmed(solana, signature, life.lastValidBlockHeight);
     });
   },
 };

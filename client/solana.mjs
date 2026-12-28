@@ -30,3 +30,14 @@ export function readResult(info, committee) {
   const word = (i) => ethers.hexlify(d.subarray(56 + 32 * i, 88 + 32 * i)), range = [...Array(count).keys()];
   return { slot: view.getBigUint64(40, true), handles: range.map(word), outputs: range.map((i) => word(count + i)) };
 }
+
+/** Wait for a transaction by asking, not over a WebSocket: public servers drop those. */
+export async function confirmed(connection, signature, lastValidBlockHeight) {
+  for (;;) {
+    const { value: [status] } = await connection.getSignatureStatuses([signature]).catch(() => ({ value: [] }));
+    if (status?.err) throw new Error(`Solana refused the transaction: ${JSON.stringify(status.err)}`);
+    if (status && status.confirmationStatus !== "processed") return signature;
+    if (!status && await connection.getBlockHeight().catch(() => 0) > lastValidBlockHeight + 20) throw new Error("The Solana transaction expired. Try again.");
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+}

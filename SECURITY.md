@@ -35,6 +35,9 @@ Tests cover both.
 - **Parity.** Soda's deployed verifier bytecode runs beside this program: all 539 committee shapes with up to 10 signers
   and n, t up to 6; 2,012 signer subsets; 20,000 random results with 15 kinds of alteration. No difference.
 - **Model fuzzing.** 20,000 random transactions; after each, the accounts it touched must match an independent model.
+- **Real rounds.** Soda's mainnet evaluators answered three `PrivateMatch` rooms correctly: yes, no, and equal amounts.
+  Simulation cannot check this step. A first deployment, `0x5439cc19e8d6190D6d4FD15050d403E1012049eE`, gave inverted
+  answers because Soda's `mux` returns its last argument when the bit is 1. Do not use it.
 - **Mutation.** 48 deliberate breaks of the source, all noticed.
 
 ## Known limits

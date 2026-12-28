@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { ethers } from "ethers";
-import { Connection, Keypair, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { Connection, Keypair, Transaction } from "@solana/web3.js";
 import * as S from "../client/soda.mjs";
 import * as M from "../client/match.mjs";
 import * as Sol from "../client/solana.mjs";
@@ -24,7 +24,12 @@ assert.equal(await solana.getGenesisHash(), "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc
 assert.ok((await solana.getAccountInfo(Sol.PROGRAM))?.executable, "deploy the Solana program first");
 const fee = { maxFeePerGas: (await evm.getFeeData()).gasPrice * 2n, maxPriorityFeePerGas: 0n };
 const sent = async (label, tx) => { const r = await (await tx).wait(); console.log(`✓ ${label}: ${S.MAINNET.explorer}/tx/${r.hash}`); return r; };
-const onSolana = async (label, ix) => console.log(`✓ ${label}: https://solscan.io/tx/${await sendAndConfirmTransaction(solana, new Transaction().add(ix), [payer])}`);
+const onSolana = async (label, ix) => {
+  const life = await solana.getLatestBlockhash(), tx = new Transaction({ feePayer: payer.publicKey, ...life }).add(ix);
+  tx.sign(payer);
+  const signature = await solana.sendRawTransaction(tx.serialize(), { maxRetries: 20 });
+  console.log(`✓ ${label}: https://solscan.io/tx/${await Sol.confirmed(solana, signature, life.lastValidBlockHeight)}`);
+};
 
 const soda = await S.committee(evm);
 if (!deployed.privateMatch) {

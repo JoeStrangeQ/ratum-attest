@@ -8,7 +8,11 @@ It is written in Lean 4 and compiled to certified sBPF with [lean-svm](https://g
 
 It has no owner, no admin key, no fees and no off-chain service of its own.
 
-- Solana program: `Ds4s81AMjtDu249ZPpqYxvoWhjr5Ry2MsW7PXjekJDem` (not deployed yet)
+- Solana program: `Ds4s81AMjtDu249ZPpqYxvoWhjr5Ry2MsW7PXjekJDem` on mainnet, immutable, SHA-256
+  `560ae3f678e09b49b626f80e2d0262bcee0d37aa621b94bf15719b05ac3c824d` (`build/ratum_attest.so`)
+- Arbitrum One rooms contract: `0xBc3273A95FB746AcD0c3A73b72fEB9ac13603968`
+- Soda's mainnet committee account: `CrziZmsWDRrXmCfLbetfFgdguPdsEyYtpN8C68emXtRm`
+- Try it with someone: <https://ratum.xyz/match/>
 - Independent project, not affiliated with Soda Labs. No outside audit: see [SECURITY.md](SECURITY.md).
 
 ## Use a result in your program
@@ -59,6 +63,10 @@ to 8 values. `Attest` uses about 110,000 compute units with Soda's four signatur
 2. Bob opens the link and enters his price, also encrypted. Soda's network compares the two.
 3. Either of them asks for the answer. Soda signs yes or no. The numbers themselves can never be decrypted.
 4. Anyone passes the signatures to this program, and the answer is available on Solana.
+
+Real rounds, signed by Soda's evaluators and recorded on Solana:
+[1500 against 1200, yes](https://solscan.io/account/8ej4Da1rFVmtSbdse2qEJoaWSjPRT2kBQb6PjccSVqYE) and
+[1500 against 1800, no](https://solscan.io/account/3FBgmNKzrgkYKwfyvZ8WxdYtxz2yppcJkSCecLSF4KG6).
 
 Each person needs an Ethereum wallet with a few cents of ETH on Arbitrum One. Soda does not run on Solana, so the
 encrypted part happens there.

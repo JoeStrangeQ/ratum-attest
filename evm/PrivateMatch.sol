@@ -61,7 +61,8 @@ contract PrivateMatch is DecryptionCaller {
         if (ecrecover(invitation(id, msg.sender), v, r, s) != room.invite) revert NotAllowed();
         if (room.bob != address(0)) revert WrongState();
         gtBool covered = MpcCore.ge(gtUint64.wrap(room.budget), MpcCore.validateCiphertext(price));
-        gtUint64 answer = MpcCore.mux(covered, uint64(1), MpcCore.setPublic64(0));
+        // Soda's mux returns its last argument when the bit is 1. Simulation cannot check this; a real round does.
+        gtUint64 answer = MpcCore.mux(covered, uint64(0), MpcCore.setPublic64(1));
         MpcCore.permitThis(answer);
         room.bob = msg.sender;
         room.answer = gtUint64.unwrap(answer);

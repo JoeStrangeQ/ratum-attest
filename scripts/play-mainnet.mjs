@@ -1,4 +1,4 @@
-// One real round on Arbitrum One and Solana mainnet, with real money. Resumable: finished steps are not repeated.
+// Real rounds (yes, no, equal amounts) on Arbitrum One and Solana mainnet, with real money. Resumable: finished steps are not repeated.
 //
 //   node scripts/play-mainnet.mjs <evm wallets.json {alice, bob}> <solana keypair.json> --spend-real-money
 //
@@ -34,25 +34,33 @@ if (!deployed.privateMatch) {
 }
 const match = M.at(deployed.privateMatch, alice);
 const [ka, kb] = await Promise.all([S.onboard(alice, soda), S.onboard(bob, soda)]);
-if (state.room === undefined) {
-  state.key ??= ethers.Wallet.createRandom().privateKey; write(progress, state);
-  const r = await sent("Alice opens a room, budget 1500", match.create(await S.encrypt(1500, ka, alice.address), ethers.computeAddress(state.key), fee));
-  state.room = r.logs.map((l) => match.interface.parseLog(l)).find((l) => l?.name === "Created").args.room.toString(); write(progress, state);
+const committee = Sol.committeeAddress(soda);
+// Every outcome is checked before anything goes to Solana: a swapped or constant answer cannot pass.
+const rounds = [{ budget: 1500, price: 1200, want: 1n, record: true }, { budget: 1500, price: 1800, want: 0n, record: true }, { budget: 1500, price: 1500, want: 1n }];
+state.rounds ??= {};
+for (const [i, { budget, price, want }] of rounds.entries()) {
+  const now = (state.rounds[i] ??= { key: ethers.Wallet.createRandom().privateKey }); write(progress, state);
+  if (now.room === undefined) {
+    const r = await sent(`Alice opens a room, budget ${budget}`, match.create(await S.encrypt(budget, ka, alice.address), ethers.computeAddress(now.key), fee));
+    now.room = r.logs.map((l) => match.interface.parseLog(l)).find((l) => l?.name === "Created").args.room.toString(); write(progress, state);
+  }
+  if ((await match.getRoom(now.room)).bob === ethers.ZeroAddress) {
+    const s = M.invite(now.key, S.MAINNET.chainId, deployed.privateMatch, now.room, bob.address);
+    await sent(`Bob answers, price ${price}`, match.connect(bob).join(now.room, await S.encrypt(price, kb, bob.address), s.v, s.r, s.s, fee));
+  }
+  if (!(await match.getRoom(now.room)).revealed) await sent("Bob asks for the answer", match.connect(bob).reveal(now.room, fee));
+  const room = await match.getRoom(now.room);
+  rounds[i].result = await S.fetchResult(deployed.privateMatch, room.decryptID, [ethers.toBeHex(room.answer, 32)], soda);
+  assert.equal(BigInt(rounds[i].result.outputs[0]), want, `budget ${budget}, price ${price}`);
+  console.log(`✓ Soda's evaluators signed: ${want ? "yes" : "no"} (${rounds[i].result.signatures.length} signatures)`);
 }
-if ((await match.getRoom(state.room)).bob === ethers.ZeroAddress) {
-  const s = M.invite(state.key, S.MAINNET.chainId, deployed.privateMatch, state.room, bob.address);
-  await sent("Bob answers, price 1200", match.connect(bob).join(state.room, await S.encrypt(1200, kb, bob.address), s.v, s.r, s.s, fee));
-}
-if (!(await match.getRoom(state.room)).revealed) await sent("Bob asks for the answer", match.connect(bob).reveal(state.room, fee));
-const room = await match.getRoom(state.room);
-const result = await S.fetchResult(deployed.privateMatch, room.decryptID, [ethers.toBeHex(room.answer, 32)], soda);
-assert.equal(BigInt(result.outputs[0]), 1n);
-console.log(`✓ Soda's evaluators signed: yes (${result.signatures.length} signatures)`);
-
-const committee = Sol.committeeAddress(soda), address = Sol.resultAddress(committee, result.handles);
 if (!await solana.getAccountInfo(committee)) await onSolana("Soda's committee registered", Sol.register(payer.publicKey, soda));
-if (!await solana.getAccountInfo(address)) await onSolana("answer recorded", Sol.attest(payer.publicKey, committee, result));
-const recorded = Sol.readResult(await solana.getAccountInfo(address), committee);
-assert.deepEqual([recorded.handles, recorded.outputs], [result.handles, result.outputs]);
-console.log(`✓ any Solana program can read it: https://solscan.io/account/${address}\n  committee ${committee}`);
+for (const { result, record } of rounds) {
+  if (!record) continue;
+  const address = Sol.resultAddress(committee, result.handles);
+  if (!await solana.getAccountInfo(address)) await onSolana("answer recorded", Sol.attest(payer.publicKey, committee, result));
+  const recorded = Sol.readResult(await solana.getAccountInfo(address), committee);
+  assert.deepEqual([recorded.handles, recorded.outputs], [result.handles, result.outputs]);
+  console.log(`✓ any Solana program can read it: https://solscan.io/account/${address}`);
+}
 console.log(`  spent ${ethers.formatEther(ethBefore - await evm.getBalance(alice.address) - await evm.getBalance(bob.address))} ETH and ${(solBefore - await solana.getBalance(payer.publicKey)) / 1e9} SOL`);

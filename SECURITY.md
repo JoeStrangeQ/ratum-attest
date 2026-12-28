@@ -35,9 +35,8 @@ Tests cover both.
 - **Parity.** Soda's deployed verifier bytecode runs beside this program: all 539 committee shapes with up to 10 signers
   and n, t up to 6; 2,012 signer subsets; 20,000 random results with 15 kinds of alteration. No difference.
 - **Model fuzzing.** 20,000 random transactions; after each, the accounts it touched must match an independent model.
-- **Real rounds.** Soda's mainnet evaluators answered three `PrivateMatch` rooms correctly: yes, no, and equal amounts.
-  Simulation cannot check this step. A first deployment, `0x5439cc19e8d6190D6d4FD15050d403E1012049eE`, gave inverted
-  answers because Soda's `mux` returns its last argument when the bit is 1. Do not use it.
+- **Real results.** Soda's mainnet evaluators signed three private comparisons, all correct. Two are recorded on Solana.
+  An earlier test contract had its comparison inverted, a mistake in that contract, and was discarded.
 - **Mutation.** 48 deliberate breaks of the source, all noticed.
 
 ## Known limits
@@ -46,6 +45,4 @@ Tests cover both.
 - Outputs must be 32 bytes. One result holds 1 to 8 values, and a committee 2 to 10 signers.
 - Soda's SDK ignores signatures from unknown signers. This program and Soda's contract refuse them.
 - Rent for committees and results is not refundable.
-- `PrivateMatch` reveals yes or no. "Yes" tells Bob that the budget is at least his price. Opening many rooms with the
-  same budget lets Bob search for it. Participants' wallet addresses are public.
 - The example program is for reading, not for use.

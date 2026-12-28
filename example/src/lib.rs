@@ -1,4 +1,4 @@
-//! Example consumer: a deal that closes only if Alice's private budget covers Bob's private price.
+//! Example consumer: a deal that closes only if a buyer's private budget covers a seller's private price.
 //! Not deployed and not audited; it shows the checks a program needs.
 //!
 //! 1. `Open`: pin the committee and the handle of the answer, before anyone knows the answer.

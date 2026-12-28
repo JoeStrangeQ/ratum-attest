@@ -10,9 +10,7 @@ It has no owner, no admin key, no fees and no off-chain service of its own.
 
 - Solana program: `Ds4s81AMjtDu249ZPpqYxvoWhjr5Ry2MsW7PXjekJDem` on mainnet, immutable, SHA-256
   `560ae3f678e09b49b626f80e2d0262bcee0d37aa621b94bf15719b05ac3c824d` (`build/ratum_attest.so`)
-- Arbitrum One rooms contract: `0xBc3273A95FB746AcD0c3A73b72fEB9ac13603968`
 - Soda's mainnet committee account: `CrziZmsWDRrXmCfLbetfFgdguPdsEyYtpN8C68emXtRm`
-- Try it with someone: <https://vault.ratum.xyz/match/>
 - Independent project, not affiliated with Soda Labs. No outside audit: see [SECURITY.md](SECURITY.md).
 
 ## Use a result in your program
@@ -55,31 +53,21 @@ to 8 values. `Attest` uses about 110,000 compute units with Soda's four signatur
 | 9006 | not enough signatures |
 | 9007 | the committee already signed a different answer for these handles |
 
-## Alice and Bob
+## Get a result from Soda
 
-[`evm/PrivateMatch.sol`](evm/PrivateMatch.sol) and [`app/`](app) answer one question: does Alice's budget cover Bob's price?
+[`client/soda.mjs`](client/soda.mjs) runs in a browser or Node: it onboards a wallet, encrypts inputs and fetches signed
+results, checking every answer against the signers in Soda's contract. [`client/solana.mjs`](client/solana.mjs) builds the
+two instructions and reads results. Soda does not run on Solana, so the encrypted computation happens in your own contract
+on Arbitrum One. A web page also needs a relay, because Soda's service does not accept calls from other sites.
 
-1. Alice enters her budget. It is encrypted in her browser and sent to Arbitrum. She gets a link.
-2. Bob opens the link and enters his price, also encrypted. Soda's network compares the two.
-3. Either of them asks for the answer. Soda signs yes or no. The numbers themselves can never be decrypted.
-4. Anyone passes the signatures to this program, and the answer is available on Solana.
-
-Real rounds, signed by Soda's evaluators and recorded on Solana:
-[1500 against 1200, yes](https://solscan.io/account/8ej4Da1rFVmtSbdse2qEJoaWSjPRT2kBQb6PjccSVqYE) and
-[1500 against 1800, no](https://solscan.io/account/3FBgmNKzrgkYKwfyvZ8WxdYtxz2yppcJkSCecLSF4KG6).
-
-Each person needs an Ethereum wallet with a few cents of ETH on Arbitrum One. Soda does not run on Solana, so the
-encrypted part happens there.
+Two private comparisons, signed by Soda's evaluators and recorded on Solana:
+[true](https://solscan.io/account/8ej4Da1rFVmtSbdse2qEJoaWSjPRT2kBQb6PjccSVqYE) and
+[false](https://solscan.io/account/3FBgmNKzrgkYKwfyvZ8WxdYtxz2yppcJkSCecLSF4KG6).
 
 ```sh
 npm install
-npm run check    # all of the Arbitrum side, on Soda's live contracts, simulated: free, no wallet
-npm run dev      # the page
-npm run e2e      # two people in two browsers, simulated Arbitrum, local Solana validator
+npm run check    # the client against Soda's live service and both mainnets: free, no wallet
 ```
-
-A web page cannot call Soda's service directly, so the page needs a relay at `/soda`. The relay is not trusted: the page
-checks every answer against the signers in Soda's contract, and keys travel encrypted.
 
 ## Build and test
 
